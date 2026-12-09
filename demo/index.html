@@ -1,0 +1,1495 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Smart Churn Prediction System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme: light;
+    --bg:#f0f7fa; --bg-2:#e6f1f6; --surface:#ffffff; --surface-2:#f1f8fa;
+    --ink:#0f2f3f; --ink-2:#3b5e72; --ink-3:#6f8f9f;
+    --line:#d3e4ec;
+    --brand:#0d9488; --brand-strong:#0f766e; --brand-soft:#ccfbf1;
+    --blue:#0284c7; --blue-strong:#0369a1; --blue-soft:#e0f2fe;
+    --violet:#6366f1; --violet-soft:#e0e7ff;
+    --amber:#d97706; --amber-soft:#fef3c7;
+    --red:#e11d48; --red-soft:#ffe4e6;
+    --green:#059669; --green-soft:#d1fae5;
+    --teal:#14b8a6;
+    --code-bg:#0e2a3a; --code-ink:#dbeafe;
+    --shadow:0 8px 24px rgba(14,116,144,.08), 0 2px 6px rgba(14,116,144,.06);
+    --shadow-lg:0 20px 44px rgba(14,116,144,.12), 0 4px 12px rgba(14,116,144,.06);
+    --radius:18px;
+  }
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Manrope",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+  h1,h2,h3{font-family:"Sora","Manrope",sans-serif}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  a{color:var(--brand-strong)}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.75rem}
+  :focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+  /* HERO - light analytics */
+  .hero{position:relative;overflow:hidden;background:#ffffff;color:var(--ink);border-bottom:1px solid var(--line)}
+  .hero::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(720px 360px at 92% -10%, rgba(14,165,233,.14), transparent 62%),
+    radial-gradient(560px 320px at -6% 108%, rgba(20,184,166,.14), transparent 60%),
+    linear-gradient(180deg,#f0fdfa 0%, #eff6ff 52%, #ffffff 100%)}
+  .hero-grid-bg{position:absolute;inset:0;opacity:.5;background-image:linear-gradient(rgba(14,116,144,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(14,116,144,.06) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(180deg,black 55%,transparent)}
+  .hero-topbar{position:relative;height:6px;background:linear-gradient(90deg,#0d9488 0%, #14b8a6 28%, #0284c7 62%, #38bdf8 100%)}
+  .hero-inner{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center;padding:42px 0 44px}
+  .demo-badge{display:inline-flex;align-items:center;gap:8px;background:#fffbeb;color:#92400e;border:1px solid #fde68a;font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:7px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(217,119,6,.08)}
+  .demo-badge .dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 5px rgba(245,158,11,.16);animation:pulseDot 2.2s infinite}
+  @keyframes pulseDot{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+  h1{font-size:clamp(2.3rem,5.4vw,3.85rem);line-height:.98;margin:18px 0 16px;font-weight:800;letter-spacing:-.03em;color:#0c2d3e}
+  h1 .accent{background:linear-gradient(92deg,#0d9488,#0284c7 58%,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lede{font-size:clamp(1rem,1.8vw,1.16rem);color:var(--ink-2);max-width:620px;margin:0 0 24px;line-height:1.65}
+  .hero p.lede strong{color:var(--ink)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer;font-family:inherit;transition:transform .18s, filter .18s, box-shadow .18s}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 8px 20px rgba(13,148,136,.22)}
+  .hero .btn.primary{background:linear-gradient(135deg,#0d9488,#0284c7);border-color:transparent;color:#fff;box-shadow:0 10px 24px rgba(2,132,199,.22)}
+  .hero .btn.ghost{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:var(--shadow)}
+  .btn:hover{filter:brightness(1.04);transform:translateY(-1px)}
+  .btn.small{min-height:2.4rem;padding:7px 14px;font-size:.88rem}
+  .stack-pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pill{font-family:"IBM Plex Mono",monospace;font-size:.78rem;background:#fff;border:1px solid var(--line);color:var(--ink-2);padding:7px 12px;border-radius:999px;box-shadow:0 1px 4px rgba(14,116,144,.06)}
+  .pill b{color:var(--ink)}
+  /* Hero visual panel - light card */
+  .hero-visual{position:relative}
+  .hero-card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 24px 48px rgba(14,116,144,.13), 0 4px 12px rgba(14,116,144,.06)}
+  .hero-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .hero-card-top b{font-family:"Sora",sans-serif;font-size:.92rem;color:var(--ink)}
+  .hero-card-top span{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-strong);background:var(--brand-soft);border:1px solid #99f6e4;padding:5px 9px;border-radius:999px}
+  .hero-donut-row{display:grid;grid-template-columns:128px 1fr;gap:18px;align-items:center}
+  .hero-bars{display:grid;gap:10px}
+  .hero-bar-row{font-size:.78rem;color:var(--ink-2);font-weight:600}
+  .hero-bar-row i{display:block;height:9px;border-radius:99px;background:#e8f2f7;margin-top:5px;overflow:hidden}
+  .hero-bar-row i b{display:block;height:100%;border-radius:99px;animation:growBar 1.2s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes growBar{from{width:0}}
+  .hero-mini-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+  .hero-mini{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .hero-mini:nth-child(1){background:#f0fdfa;border-color:#ccfbf1}.hero-mini:nth-child(2){background:#eff6ff;border-color:#bfdbfe}.hero-mini:nth-child(3){background:#eef2ff;border-color:#c7d2fe}
+  .hero-mini b{display:block;font-family:"IBM Plex Mono",monospace;font-size:1.25rem;color:var(--ink);line-height:1}
+  .hero-mini span{font-size:.72rem;color:var(--ink-3);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+  .hero-spark{margin-top:14px;background:#f8fcfd;border:1px solid var(--line);border-radius:14px;padding:10px 12px 4px}
+  .hero-spark p{margin:0 0 2px;font-size:.74rem;color:var(--ink-3);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .float-chip{position:absolute;display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:.8rem;font-weight:800;box-shadow:0 12px 28px rgba(14,116,144,.14);animation:floatY 5s ease-in-out infinite}
+  .float-chip.red{top:14px;right:-6px}.float-chip.green{bottom:18px;left:-10px;animation-delay:1.2s}
+  .float-chip i{width:9px;height:9px;border-radius:50%;display:block}
+  @keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+  section{padding:46px 0} section+section{border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.4vw,2.25rem);margin:0 0 8px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+  .section-sub{color:var(--ink-2);max-width:720px;margin:0 0 26px;font-size:1rem}
+
+  /* KPI cards - colourful analytics */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .stat{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
+  .stat::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#0d9488,#14b8a6)}
+  .stat:nth-child(1){background:linear-gradient(180deg,#f0fdfa,#fff 58%)}
+  .stat.danger::before{background:linear-gradient(90deg,#e11d48,#fb7185)} .stat.danger{background:linear-gradient(180deg,#fff1f2,#fff 58%)}
+  .stat.warn::before{background:linear-gradient(90deg,#d97706,#f59e0b)} .stat.warn{background:linear-gradient(180deg,#fffbeb,#fff 58%)}
+  .stat.good::before{background:linear-gradient(90deg,#0284c7,#38bdf8)} .stat.good{background:linear-gradient(180deg,#eff6ff,#fff 58%)}
+  .stat .kpi-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.15rem;margin-bottom:14px;background:var(--brand-soft);color:var(--brand-strong)}
+  .stat.danger .kpi-icon{background:var(--red-soft);color:var(--red)} .stat.warn .kpi-icon{background:var(--amber-soft);color:var(--amber)} .stat.good .kpi-icon{background:var(--blue-soft);color:var(--blue)}
+  .stat .num{font-size:2.55rem;font-weight:800;line-height:1;font-family:"Sora",sans-serif;letter-spacing:-.03em;color:var(--brand-strong)}
+  .stat .lbl{color:var(--ink);font-size:.92rem;font-weight:800;margin-top:8px}
+  .stat .sub{color:var(--ink-3);font-size:.8rem;margin-top:2px}
+  .stat.danger .num{color:var(--red)} .stat.warn .num{color:var(--amber)} .stat.good .num{color:var(--blue)}
+
+  /* Dashboard */
+  .dash{background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow-lg);overflow:hidden}
+  .dash-head{padding:20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#ccfbf1 0%, #e0f2fe 55%, #ffffff 100%)}
+  .dash-head h3{margin:0;font-size:1.08rem;font-family:"Sora",sans-serif}
+  .dash-head .note{font-size:.78rem;color:var(--ink-3)}
+  .dataset-tag{display:inline-flex;align-items:center;gap:7px;font-size:.76rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:6px 11px;border-radius:999px}
+  .dataset-tag.sample{background:var(--amber-soft);color:var(--amber)} .dataset-tag.upload{background:var(--brand-soft);color:var(--brand-strong)}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .controls input[type="search"],.controls select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:8px 12px}
+  .controls input[type="search"]{flex:1 1 200px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .seg button{font:inherit;font-weight:700;font-size:.85rem;padding:8px 14px;border:0;background:var(--bg);color:var(--ink-2);cursor:pointer}
+  .seg button[aria-pressed="true"]{background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:1px solid var(--line)}
+  .chart-box{padding:22px} .chart-box+.chart-box{border-left:1px solid var(--line)} .chart-box.wide{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}
+  .chart-box h4{margin:0 0 4px;font-size:.98rem;font-family:"Sora",sans-serif}
+  .chart-box p{margin:0 0 14px;font-size:.82rem;color:var(--ink-3)}
+  .chart-box svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.8rem;color:var(--ink-2);margin-top:12px}
+  .legend span{display:inline-flex;align-items:center;gap:6px} .swatch{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .donut-wrap{display:grid;grid-template-columns:170px 1fr;gap:18px;align-items:center}
+  .donut-legend{display:grid;gap:10px}
+  .donut-legend div{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .donut-legend b{font-family:"IBM Plex Mono",monospace;font-size:1.1rem}
+  .donut-legend span{display:block;font-size:.78rem;color:var(--ink-2);font-weight:700}
+
+  .spotlight{padding:22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#fff1f2, #ffffff 72%)}
+  .spotlight h4{margin:0 0 4px;font-size:1rem;font-family:"Sora",sans-serif}
+  .spotlight>p{margin:0 0 14px;font-size:.84rem;color:var(--ink-2)}
+  .spot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .spot-card{text-align:left;font:inherit;color:inherit;cursor:pointer;width:100%;background:var(--surface);border:1.5px solid var(--red);border-radius:18px;padding:16px;box-shadow:var(--shadow);transition:transform .18s}
+  .spot-card:hover{transform:translateY(-2px)}
+  .spot-card .nm{font-weight:800;font-family:"Sora",sans-serif}
+  .spot-card .sc{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--red);font-size:1.35rem}
+  .spot-card .rs{font-size:.84rem;color:var(--ink-2);margin-top:6px;display:block}
+  .spot-card .ac{font-size:.84rem;margin-top:10px;color:var(--brand-strong);font-weight:700;display:block}
+  .avatar{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:800;font-size:.82rem;flex:0 0 auto;vertical-align:middle;margin-right:10px}
+  .avatar.high{background:linear-gradient(135deg,#e11d48,#fb7185)} .avatar.medium{background:linear-gradient(135deg,#d97706,#f59e0b)} .avatar.low{background:linear-gradient(135deg,#0d9488,#0284c7)}
+
+  .tbl-wrap{overflow-x:visible}
+  table.cust-tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+  .cust-tbl th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:11px 14px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+  .cust-tbl th button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;min-height:0;font-weight:800;text-transform:uppercase;letter-spacing:.05em;display:inline-flex;gap:5px;align-items:center}
+  .cust-tbl td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .cust-tbl tbody tr{cursor:pointer} .cust-tbl tbody tr:hover{background:var(--surface-2)}
+  .cust-tbl .nm{font-weight:800} .cust-tbl .id{font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:var(--ink-3);display:block;margin-left:50px}
+  .cust-tbl .score-cell{display:flex;align-items:center;gap:9px;min-width:130px} .cust-tbl .score-bar{flex:1}
+  .risk-chip{font-size:.72rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .risk-high{background:var(--red-soft);color:var(--red)} .risk-med{background:var(--amber-soft);color:var(--amber)} .risk-low{background:var(--green-soft);color:var(--green)}
+  .score-bar{height:9px;border-radius:99px;background:var(--surface-2);overflow:hidden;border:1px solid var(--line)}
+  .score-fill{height:100%;border-radius:99px;display:block;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .score-num{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.05rem}
+  .cust-note{display:block;margin-top:6px;margin-left:50px;font-size:.76rem;color:var(--amber);font-weight:700}
+  .empty-msg{padding:28px 20px;color:var(--ink-2);text-align:center;display:none}
+  .detail{display:none;border-top:3px solid var(--brand);background:var(--surface-2);padding:22px 20px} .detail.open{display:block}
+  .detail h4{margin:0 0 2px;font-size:1.15rem} .detail .why{margin:14px 0;padding:0;list-style:none}
+  .detail .why li{padding:7px 0 7px 26px;position:relative;font-size:.93rem;color:var(--ink-2);border-bottom:1px dashed var(--line)}
+  .detail .why li::before{content:"";position:absolute;left:2px;top:13px;width:9px;height:9px;border-radius:50%;background:var(--amber)}
+  .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+  .detail-grid .cell{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .detail-grid .cell .k{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:700}
+  .detail-grid .cell .v{font-weight:700;margin-top:2px}
+  .cust-action{margin-top:10px;font-size:.88rem;background:var(--brand-soft);color:var(--ink);border-radius:10px;padding:10px 12px} .cust-action b{color:var(--brand-strong)}
+  .close-btn{float:right} .issues{margin:12px 0 0;padding:10px 14px;background:var(--amber-soft);border-radius:10px;font-size:.87rem} .issues b{color:var(--amber)} .issues ul{margin:6px 0 0;padding-left:18px}
+  .contrib{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .contrib h5{margin:0;padding:11px 14px;font-size:.85rem;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .contrib table{width:100%;border-collapse:collapse;font-size:.87rem} .contrib td{padding:8px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  .contrib .f{font-weight:700;white-space:nowrap} .contrib .d{color:var(--ink-2)} .contrib .p{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right;white-space:nowrap}
+  .contrib .p.pos{color:var(--red)} .contrib .p.neg{color:var(--green)} .contrib tr.total td{font-weight:800;background:var(--surface-2)}
+
+  .upload{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px;margin-bottom:22px}
+  .upload h3{margin:0 0 6px;font-size:1.05rem} .upload>p{margin:0 0 14px;font-size:.9rem;color:var(--ink-2)}
+  .upload .cols{font-family:"IBM Plex Mono",monospace;font-size:.78rem;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:16px;overflow-wrap:anywhere;color:var(--ink-2)}
+  .upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px} .upload label.flabel{display:block;font-weight:700;font-size:.9rem;margin-bottom:6px}
+  .upload input[type="file"]{width:100%;font:inherit;font-size:.9rem;color:var(--ink)}
+  .upload textarea{width:100%;min-height:118px;font-family:"IBM Plex Mono",monospace;font-size:.8rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+  .upload-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+  .upload-status{margin-top:16px;display:none;font-size:.9rem} .upload-status.show{display:block}
+  .upload-status.err{background:var(--red-soft);border:1px solid var(--red);border-radius:12px;padding:12px 14px}
+  .upload-status.ok{background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:12px 14px}
+  .upload-status ul{margin:8px 0 0;padding-left:18px}
+  .weights{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:22px}
+  .weights table{width:100%;border-collapse:collapse;font-size:.9rem} .weights th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);padding:11px 16px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+  .weights td{padding:9px 16px;border-bottom:1px solid var(--line)} .weights .f{font-weight:700;white-space:nowrap} .weights .p{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .calib{border:1px solid var(--amber);background:var(--amber-soft);border-radius:var(--radius);padding:18px 20px;font-size:.93rem} .calib b{color:var(--amber)} .calib p{margin:0 0 8px}
+  .predictor{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .field{margin-bottom:18px} .field label{display:flex;justify-content:space-between;font-weight:700;font-size:.92rem;margin-bottom:6px}
+  .field label output{font-family:"IBM Plex Mono",monospace;color:var(--brand-strong)} .field input[type="range"]{width:100%;accent-color:var(--brand);min-height:2rem}
+  .field select{width:100%;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  .gauge{text-align:center} .gauge .big{font-size:3.4rem;font-weight:800;font-family:"Sora",sans-serif;line-height:1} .gauge .verdict{font-weight:800;margin-top:6px}
+  .gauge .action{margin-top:14px;text-align:left;font-size:.9rem;background:var(--brand-soft);border-radius:12px;padding:12px 14px} .gauge .contrib{text-align:left}
+  .fineprint{font-size:.78rem;color:var(--ink-3);margin-top:14px}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .step .n{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-family:"IBM Plex Mono",monospace;margin-bottom:12px}
+  .step:nth-child(2) .n{background:linear-gradient(135deg,#0284c7,#38bdf8)} .step:nth-child(3) .n{background:linear-gradient(135deg,#6366f1,#38bdf8)} .step:nth-child(4) .n{background:linear-gradient(135deg,#059669,#14b8a6)}
+  .step h3{margin:0 0 6px;font-size:1.02rem} .step p{margin:0;font-size:.88rem;color:var(--ink-2)} .step .tag{margin-top:12px;display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.72rem;background:var(--surface-2);border:1px solid var(--line);padding:4px 8px;border-radius:6px;color:var(--ink-2)}
+  .arch{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .arch-card{background:#fff;color:var(--ink-2);border:1px solid var(--line);border-top:5px solid var(--brand);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .arch-card:nth-child(2){border-top-color:var(--blue)} .arch-card:nth-child(3){border-top-color:var(--violet)}
+  .arch-card h3{margin:0 0 4px;color:var(--ink);font-size:1.05rem} .arch-card .role{font-family:"IBM Plex Mono",monospace;font-size:.75rem;color:var(--brand-strong);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .arch-card:nth-child(2) .role{color:var(--blue)} .arch-card:nth-child(3) .role{color:var(--violet)}
+  .arch-card ul{margin:14px 0 0;padding-left:18px;font-size:.88rem} .arch-flow{text-align:center;color:var(--ink-3);font-family:"IBM Plex Mono",monospace;font-size:.82rem;padding:14px 0 0}
+  .tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .tech{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)} .tech h3{margin:0 0 8px;font-size:.95rem} .tech h3 .mono{color:var(--brand-strong);font-size:.8rem;display:block} .tech p{margin:0;font-size:.87rem;color:var(--ink-2)}
+  .playbook{display:grid;grid-template-columns:repeat(3,1fr);gap:14px} .play{border-radius:var(--radius);padding:20px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)} .play h3{margin:0 0 10px;font-size:1rem} .play ul{margin:0;padding-left:18px;font-size:.9rem;color:var(--ink-2)}
+  .pitch{background:linear-gradient(135deg,#f0fdfa,#eff6ff);border:1px solid #99f6e4;border-left:5px solid var(--brand);border-radius:var(--radius);padding:22px;margin-bottom:22px} .pitch h3{margin:0 0 8px;color:var(--brand-strong)} .pitch p{margin:0;font-size:1.02rem}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  details summary{cursor:pointer;font-weight:700;padding:6px 18px;display:flex;align-items:center;list-style:none} details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";margin-left:auto;font-size:1.3rem;color:var(--brand);font-weight:800} details[open ] summary::after{content:"–"}
+  details .ans{padding:0 18px 16px;color:var(--ink-2);font-size:.95rem}
+  .glossary{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px} .term{background:var(--surface-2);border-radius:12px;padding:14px 16px} .term b{display:block;margin-bottom:3px} .term span{font-size:.87rem;color:var(--ink-2)}
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--ink-3);font-size:.85rem} footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+  @media (max-width:960px){.hero-inner{grid-template-columns:1fr}.float-chip{display:none}}
+  @media (max-width:860px){
+    .stats{grid-template-columns:repeat(2,1fr)} .charts{grid-template-columns:1fr} .chart-box+.chart-box{border-left:0;border-top:1px solid var(--line)}
+    .flow,.arch,.playbook,.predictor,.upload-grid{grid-template-columns:1fr}
+    .donut-wrap{grid-template-columns:1fr}
+    .cust-tbl thead{display:none} .cust-tbl,.cust-tbl tbody,.cust-tbl tr,.cust-tbl td{display:block;width:100%}
+    .cust-tbl tr{padding:14px 16px;border-bottom:1px solid var(--line)} .cust-tbl td{border-bottom:0;padding:4px 0}
+    .cust-tbl td::before{content:attr(data-label);display:block;font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);margin-bottom:1px}
+    .cust-tbl td.plain::before{display:none} .cust-tbl .id,.cust-note{margin-left:0}
+  }
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+
+<!-- ================= HERO ================= -->
+<header class="hero">
+  <div class="hero-topbar" aria-hidden="true"></div>
+  <div class="hero-grid-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-inner">
+      <div>
+        <span class="demo-badge"><span class="dot"></span> Demo — sample data built in · load your own CSV below</span>
+        <h1>Predict churn<br><span class="accent">before it happens.</span></h1>
+        <p class="lede">The <strong>Smart Churn Prediction System</strong> studies tenure, bills, support calls and payment behaviour — and flags <strong>which customers are about to leave</strong>, so the retention team can act while there is still time.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="#dashboard">Open live dashboard ↓</a>
+          <a class="btn ghost" href="#model">How scoring works</a>
+          <a class="btn ghost" href="#viva">Viva Q&amp;A</a>
+        </div>
+        <div class="stack-pills">
+          <span class="pill">Backend · <b>Java Spring Boot</b></span>
+          <span class="pill">Frontend · <b>React + Vite</b></span>
+          <span class="pill">ML · <b>Python FastAPI</b></span>
+          <span class="pill">Data · <b>SQL</b></span>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="float-chip red"><i style="background:#e11d48"></i> High risk · Act today</div>
+        <div class="hero-card">
+          <div class="hero-card-top"><b>Churn Analytics · Live view</b><span>● Live demo</span></div>
+          <div class="hero-donut-row">
+            <svg viewBox="0 0 120 120" width="128" height="128" role="img" aria-label="Risk donut">
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#e6f1f6" stroke-width="16"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#e11d48" stroke-width="16" stroke-dasharray="87 202" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-width="16" stroke-dasharray="72 217" stroke-dashoffset="-95" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="46" fill="none" stroke="#0d9488" stroke-width="16" stroke-dasharray="115 174" stroke-dashoffset="-175" transform="rotate(-90 60 60)" stroke-linecap="round"/>
+              <text x="60" y="58" text-anchor="middle" fill="#0f2f3f" font-size="22" font-weight="800" font-family="Sora,sans-serif">16</text>
+              <text x="60" y="76" text-anchor="middle" fill="#6f8f9f" font-size="9" font-weight="700">CUSTOMERS</text>
+            </svg>
+            <div class="hero-bars">
+              <div class="hero-bar-row">High risk — 70+ <i><b style="width:38%;background:linear-gradient(90deg,#e11d48,#fb7185)"></b></i></div>
+              <div class="hero-bar-row">Medium — 40–69 <i><b style="width:56%;background:linear-gradient(90deg,#d97706,#f59e0b)"></b></i></div>
+              <div class="hero-bar-row">Contract risk · Month-to-month <i><b style="width:82%;background:linear-gradient(90deg,#6366f1,#38bdf8)"></b></i></div>
+              <div class="hero-bar-row">Loyal — 49+ months tenure <i><b style="width:28%;background:linear-gradient(90deg,#0d9488,#0284c7)"></b></i></div>
+            </div>
+          </div>
+          <div class="hero-spark">
+            <p>Risk trend · last 6 months</p>
+            <svg viewBox="0 0 320 62" width="100%" height="62"><polyline points="0,44 52,38 104,42 156,28 208,30 260,16 320,10" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="320" cy="10" r="5" fill="#0d9488" stroke="#ffffff" stroke-width="2"/><circle cx="156" cy="28" r="4" fill="#f59e0b"/></svg>
+          </div>
+          <div class="hero-mini-grid">
+            <div class="hero-mini"><b>0–100</b><span>Risk score</span></div>
+            <div class="hero-mini"><b>3</b><span>Risk bands</span></div>
+            <div class="hero-mini"><b>7</b><span>Signals scored</span></div>
+          </div>
+        </div>
+        <div class="float-chip green"><i style="background:#0d9488"></i> Retention action ready</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= WHAT IT DOES ================= -->
+<section>
+  <div class="wrap">
+    <h2>What problem does it solve?</h2>
+    <p class="section-sub">Getting a new customer costs far more than keeping an existing one. But by the time a company notices a customer has left, it is too late. This platform turns raw customer data into an early-warning list. The numbers below always describe the dataset currently loaded in the dashboard.</p>
+    <div class="stats" id="statsRow">
+      <div class="stat"><div class="kpi-icon" aria-hidden="true">◎</div><div class="num" id="statTotal">–</div><div class="lbl" id="statTotalLbl">Customers in demo</div><div class="sub" id="statTotalSub">Sample records, not real users</div></div>
+      <div class="stat danger"><div class="kpi-icon" aria-hidden="true">▲</div><div class="num" id="statHigh">–</div><div class="lbl">High-risk customers</div><div class="sub">Risk score 70 or above</div></div>
+      <div class="stat warn"><div class="kpi-icon" aria-hidden="true">◆</div><div class="num" id="statMed">–</div><div class="lbl">Medium-risk customers</div><div class="sub">Risk score 40 – 69</div></div>
+      <div class="stat good"><div class="kpi-icon" aria-hidden="true">⬢</div><div class="num" id="statAvg">–</div><div class="lbl">Average risk score</div><div class="sub" id="statAvgSub">Across the sample set</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<section id="dashboard">
+  <div class="wrap">
+    <h2>Dashboard</h2>
+    <p class="section-sub">The dashboard starts with <strong>16 sample customers</strong> (clearly labelled as sample/demo data). Upload your own CSV below and every chart, count and customer row switches to your data, scored by the same transparent rule-based model explained under <a href="#model">How scoring works</a>.</p>
+
+    <!-- CSV upload -->
+    <div class="upload" id="uploadPanel">
+      <h3>Load your own customer data (CSV)</h3>
+      <p>Choose a <strong>.csv file</strong> or paste CSV text. The file is checked first — it must be readable text with the required columns — and every row is then scored in your browser. Nothing is uploaded to a server and no API key is needed. If a row is missing a value, that is reported for that row instead of being guessed.</p>
+      <div class="cols">Required: customer_id, tenure, monthly_charges &nbsp;·&nbsp; Also used when present: customer_name, total_charges, contract_type, payment_method, internet_service, support_calls, late_payments</div>
+      <div class="upload-grid">
+        <div>
+          <label class="flabel" for="csvFile">Choose a .csv file</label>
+          <input type="file" id="csvFile" accept=".csv,text/csv">
+          <p class="fineprint" style="margin-top:8px">Spreadsheet user? In Excel / Google Sheets use <em>File → Save/Download as → CSV</em> first — an .xlsx file is not a CSV and will be rejected with an explanation.</p>
+        </div>
+        <div>
+          <label class="flabel" for="csvText">…or paste CSV text here</label>
+          <textarea id="csvText" spellcheck="false" placeholder="customer_id,tenure,monthly_charges,contract_type,internet_service&#10;CUST-2001,4,1850,Month-to-month,Fiber optic"></textarea>
+        </div>
+      </div>
+      <div class="upload-actions">
+        <button type="button" class="btn primary" id="loadCsvBtn">Validate &amp; score this data</button>
+        <button type="button" class="btn" id="templateBtn">Download a CSV template</button>
+        <button type="button" class="btn" id="sampleBtn">Back to sample data</button>
+      </div>
+      <div class="upload-status" id="uploadStatus" role="alert" aria-live="polite"></div>
+    </div>
+
+    <div class="dash">
+      <div class="dash-head">
+        <h3>Customer churn risk — overview</h3>
+        <span class="dataset-tag sample" id="datasetTag">Sample data · demo</span>
+        <span class="note mono" id="datasetNote">dataset: sample_customers (16 demo records)</span>
+      </div>
+
+      <div class="controls">
+        <input type="search" id="searchBox" placeholder="Search by name or customer ID…" aria-label="Search customers">
+        <select id="segmentFilter" aria-label="Filter by contract type">
+          <option value="all">All contract types</option>
+          <option value="Month-to-month">Month-to-month</option>
+          <option value="One year">One year</option>
+          <option value="Two year">Two year</option>
+        </select>
+        <div class="seg" role="group" aria-label="Filter by risk level">
+          <button type="button" data-risk="all" aria-pressed="true">All</button>
+          <button type="button" data-risk="high" aria-pressed="false">High</button>
+          <button type="button" data-risk="medium" aria-pressed="false">Medium</button>
+          <button type="button" data-risk="low" aria-pressed="false">Low</button>
+        </div>
+        <select id="sortSel" aria-label="Sort customers">
+          <option value="risk-desc">Sort: Highest risk first</option>
+          <option value="risk-asc">Sort: Lowest risk first</option>
+          <option value="charges-desc">Sort: Highest bill first</option>
+          <option value="charges-asc">Sort: Lowest bill first</option>
+          <option value="tenure-asc">Sort: Newest customers first</option>
+          <option value="tenure-desc">Sort: Longest tenure first</option>
+        </select>
+      </div>
+
+      <div class="charts">
+        <div class="chart-box">
+          <h4>Risk distribution</h4>
+          <p>How the customers in the current dataset split into risk bands.</p>
+          <div id="riskChart"></div>
+          <div class="legend">
+            <span><i class="swatch" style="background:var(--red)"></i> High (70+)</span>
+            <span><i class="swatch" style="background:var(--amber)"></i> Medium (40–69)</span>
+            <span><i class="swatch" style="background:var(--green)"></i> Low (under 40)</span>
+          </div>
+        </div>
+        <div class="chart-box">
+          <h4>Average risk by contract type</h4>
+          <p>Month-to-month customers usually carry the highest churn risk — no lock-in period.</p>
+          <div id="contractChart"></div>
+        </div>
+        <div class="chart-box wide">
+          <h4>Tenure vs monthly charges</h4>
+          <p>Each dot is one customer in the current dataset. The danger zone is the top-left: new customers paying a high bill. Tap a row in the table below to inspect a customer.</p>
+          <div id="scatterChart"></div>
+          <div class="legend">
+            <span><i class="swatch" style="background:var(--red)"></i> High risk</span>
+            <span><i class="swatch" style="background:var(--amber)"></i> Medium risk</span>
+            <span><i class="swatch" style="background:var(--green)"></i> Low risk</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="spotlight" id="spotlight"></div>
+
+      <div class="tbl-wrap">
+        <table class="cust-tbl" id="custTable">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th><button type="button" data-sortkey="risk">Risk score <span aria-hidden="true">↕</span></button></th>
+              <th>Band</th>
+              <th><button type="button" data-sortkey="tenure">Tenure <span aria-hidden="true">↕</span></button></th>
+              <th><button type="button" data-sortkey="charges">Monthly bill <span aria-hidden="true">↕</span></button></th>
+              <th>Contract</th>
+              <th>Top reason</th>
+              <th>Suggested action</th>
+            </tr>
+          </thead>
+          <tbody id="custBody"></tbody>
+        </table>
+      </div>
+      <p class="empty-msg" id="emptyMsg">No customers match those filters. Try clearing the search or choosing a different risk level.</p>
+
+      <div class="detail" id="detailPanel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCORING MODEL ================= -->
+<section id="model">
+  <div class="wrap">
+    <h2>How scoring works — the weighted model</h2>
+    <p class="section-sub">No black box. Every customer — sample, uploaded, or typed into the predictor — is scored by exactly these rules. Each feature adds or subtracts fixed points from a base score of 12, and the result is clamped between 2 and 98. Open any customer to see their personal breakdown, point by point.</p>
+
+    <div class="weights">
+      <table>
+        <thead><tr><th>Feature</th><th>What the customer looks like</th><th>Points</th></tr></thead>
+        <tbody>
+          <tr><td class="f">Base score</td><td>Every customer starts here</td><td class="p">12</td></tr>
+          <tr><td class="f" rowspan="5">Tenure</td><td>0–6 months (brand new)</td><td class="p">+22</td></tr>
+          <tr><td>7–12 months</td><td class="p">+14</td></tr>
+          <tr><td>13–24 months</td><td class="p">+6</td></tr>
+          <tr><td>25–48 months</td><td class="p">−4</td></tr>
+          <tr><td>49+ months</td><td class="p">−10</td></tr>
+          <tr><td class="f" rowspan="3">Contract</td><td>Month-to-month (no lock-in)</td><td class="p">+20</td></tr>
+          <tr><td>One year</td><td class="p">+2</td></tr>
+          <tr><td>Two year</td><td class="p">−12</td></tr>
+          <tr><td class="f">Support calls</td><td>Per recent support call, up to 5 calls counted</td><td class="p">+4 each (max +20)</td></tr>
+          <tr><td class="f">Late payments</td><td>Per late payment in the last 6 months, up to 4 counted</td><td class="p">+6 each (max +24)</td></tr>
+          <tr><td class="f" rowspan="4">Monthly charges</td><td>₹2,000 or more</td><td class="p">+10</td></tr>
+          <tr><td>₹1,500 – ₹1,999</td><td class="p">+5</td></tr>
+          <tr><td>₹1,000 – ₹1,499</td><td class="p">0</td></tr>
+          <tr><td>Under ₹1,000</td><td class="p">−4</td></tr>
+          <tr><td class="f" rowspan="3">Internet service</td><td>Fiber optic</td><td class="p">+5</td></tr>
+          <tr><td>DSL</td><td class="p">0</td></tr>
+          <tr><td>No internet service</td><td class="p">−6</td></tr>
+          <tr><td class="f" rowspan="2">Payment method</td><td>Electronic check</td><td class="p">+8</td></tr>
+          <tr><td>Any other method</td><td class="p">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="calib">
+      <p><b>Calibration note — read this before quoting any number.</b> The scorer on this page is a <strong>transparent rule-based approximation</strong> that runs entirely in your browser, built so you can see and explain every point of every score. It is <em>not</em> the trained model, and <strong>no accuracy figure is claimed for it</strong>.</p>
+      <p>In the real project, a <strong>Gradient Boosting</strong> model is trained on the Telco customer churn dataset and served through the FastAPI service; the project README reports <strong>~78% accuracy</strong> for that trained model. The weights above were chosen to follow the same well-known patterns that model learns from the Telco data — short tenure, month-to-month contracts, frequent support calls, late payments and electronic-check payments all push churn risk up.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PREDICTOR ================= -->
+<section id="predictor">
+  <div class="wrap">
+    <h2>Try it: score a customer yourself</h2>
+    <p class="section-sub">Move the sliders to describe a customer and watch the score — and exactly which features moved it — update live. This uses the same weighted model as the dashboard and the CSV scorer; the full system replaces these rules with the trained Gradient Boosting model served by FastAPI.</p>
+    <div class="predictor">
+      <div class="panel">
+        <div class="field">
+          <label>Tenure (months with the company) <output id="oTenure">6</output></label>
+          <input type="range" id="inTenure" min="0" max="72" value="6">
+        </div>
+        <div class="field">
+          <label>Monthly charges (₹) <output id="oCharges">1450</output></label>
+          <input type="range" id="inCharges" min="300" max="3000" step="50" value="1450">
+        </div>
+        <div class="field">
+          <label>Support calls in last 3 months <output id="oCalls">4</output></label>
+          <input type="range" id="inCalls" min="0" max="10" value="4">
+        </div>
+        <div class="field">
+          <label>Late payments in last 6 months <output id="oLate">2</output></label>
+          <input type="range" id="inLate" min="0" max="6" value="2">
+        </div>
+        <div class="field">
+          <label>Contract type</label>
+          <select id="inContract">
+            <option value="Month-to-month" selected>Month-to-month</option>
+            <option value="One year">One year</option>
+            <option value="Two year">Two year</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Internet service</label>
+          <select id="inService">
+            <option value="Fiber optic" selected>Fiber optic</option>
+            <option value="DSL">DSL</option>
+            <option value="No internet">No internet service</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Payment method</label>
+          <select id="inPayment">
+            <option value="" selected>Not provided</option>
+            <option value="Electronic check">Electronic check</option>
+            <option value="Credit card">Credit card (automatic)</option>
+            <option value="Bank transfer">Bank transfer (automatic)</option>
+            <option value="Mailed check">Mailed check</option>
+          </select>
+        </div>
+      </div>
+      <div class="panel gauge">
+        <div class="k mono" style="font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)">Rule-based risk score</div>
+        <div class="big" id="gaugeScore">–</div>
+        <div class="score-bar" style="margin:14px 0 4px"><div class="score-fill" id="gaugeFill" style="width:0%"></div></div>
+        <div class="verdict" id="gaugeVerdict">–</div>
+        <div class="action" id="gaugeAction"></div>
+        <div class="contrib" style="margin-top:16px">
+          <h5>Why this score — point by point</h5>
+          <table><tbody id="gaugeContrib"></tbody></table>
+        </div>
+        <p class="fineprint">Transparent rule-based approximation running in your browser — see the <a href="#model">calibration note</a> for how it relates to the trained Gradient Boosting model (~78% accuracy on the Telco dataset, per the project README). No accuracy is claimed for this browser scorer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="section-sub">Four steps, in plain words. This is the pipeline to describe first in a viva.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>Customer data</h3>
+        <p>Details like tenure, monthly bill, contract type, support calls and payment history are collected and stored.</p>
+        <span class="tag">SQL database</span>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>ML model</h3>
+        <p>A machine-learning model trained on past customers — who stayed and who left — learns the patterns that come before a customer leaves.</p>
+        <span class="tag">Python · scikit-learn</span>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>Prediction</h3>
+        <p>For every current customer, the model returns a churn risk score between 0 and 100. High score = likely to leave soon.</p>
+        <span class="tag">FastAPI service</span>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <h3>Retention action</h3>
+        <p>The dashboard flags high-risk customers and suggests an action — a discount, a support call, a plan change — before they churn.</p>
+        <span class="tag">React dashboard</span>
+      </div>
+    </div>
+
+    <h2 style="margin-top:44px">System architecture</h2>
+    <p class="section-sub">Three parts, each doing one job. The frontend never talks to the ML model directly — everything passes through the Spring Boot backend.</p>
+    <div class="arch">
+      <div class="arch-card">
+        <div class="role">Frontend</div>
+        <h3>React + Vite</h3>
+        <ul>
+          <li>Dashboard with risk scores and charts</li>
+          <li>High-risk customer list</li>
+          <li>Retention action tracking</li>
+          <li>Calls the Spring Boot REST API</li>
+        </ul>
+      </div>
+      <div class="arch-card">
+        <div class="role">Backend</div>
+        <h3>Java Spring Boot</h3>
+        <ul>
+          <li>REST APIs for customers &amp; predictions</li>
+          <li>Business logic and data validation</li>
+          <li>Stores customers and scores in SQL</li>
+          <li>Sends features to the ML service</li>
+        </ul>
+      </div>
+      <div class="arch-card">
+        <div class="role">ML Service</div>
+        <h3>Python FastAPI</h3>
+        <ul>
+          <li>Hosts the trained churn model</li>
+          <li>Receives customer features as JSON</li>
+          <li>Returns churn probability / risk score</li>
+          <li>Fast, lightweight, separate from Java</li>
+        </ul>
+      </div>
+    </div>
+    <p class="arch-flow">React UI &nbsp;→&nbsp; Spring Boot API &nbsp;→&nbsp; FastAPI ML service &nbsp;→&nbsp; risk score back to the dashboard</p>
+  </div>
+</section>
+
+<!-- ================= RETENTION PLAYBOOK ================= -->
+<section>
+  <div class="wrap">
+    <h2>Retention playbook</h2>
+    <p class="section-sub">A prediction is only useful if someone acts on it. The platform maps each risk band to a suggested action.</p>
+    <div class="playbook">
+      <div class="play">
+        <h3><span class="risk-chip risk-high">High risk · 70+</span></h3>
+        <ul>
+          <li>Personal call from the retention team within 24 hours</li>
+          <li>Offer a discount or a better-suited plan</li>
+          <li>Resolve any open support complaint first</li>
+          <li>Offer a free upgrade for a limited period</li>
+        </ul>
+      </div>
+      <div class="play">
+        <h3><span class="risk-chip risk-med">Medium risk · 40–69</span></h3>
+        <ul>
+          <li>Send a personalised offer or loyalty reward</li>
+          <li>Check-in message asking about their experience</li>
+          <li>Suggest switching to an annual plan with savings</li>
+          <li>Monitor — re-score again next month</li>
+        </ul>
+      </div>
+      <div class="play">
+        <h3><span class="risk-chip risk-low">Low risk · under 40</span></h3>
+        <ul>
+          <li>No urgent action needed</li>
+          <li>Keep them engaged with useful updates</li>
+          <li>Good candidates for referral offers</li>
+          <li>Re-score on the regular monthly cycle</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TECH STACK ================= -->
+<section>
+  <div class="wrap">
+    <h2>Tech stack</h2>
+    <p class="section-sub">Each technology has one clear role — an easy point to score in a viva.</p>
+    <div class="tech-grid">
+      <div class="tech"><h3><span class="mono">BACKEND</span>Java · Spring Boot</h3><p>Builds the REST APIs, handles business logic, validates data and connects the frontend, database and ML service together.</p></div>
+      <div class="tech"><h3><span class="mono">FRONTEND</span>React · Vite</h3><p>Builds the dashboard interface — customer tables, risk charts and detail views. Vite is the fast build/dev tool for the React app.</p></div>
+      <div class="tech"><h3><span class="mono">ML SERVICE</span>Python · FastAPI</h3><p>Serves the trained machine-learning model as an API. FastAPI is used because Python is where the ML ecosystem lives, and FastAPI is quick to build and fast to run.</p></div>
+      <div class="tech"><h3><span class="mono">ML / DATA</span>scikit-learn · Pandas</h3><p>Pandas cleans and prepares the customer data; scikit-learn trains the Gradient Boosting classification model that predicts churn / no-churn.</p></div>
+      <div class="tech"><h3><span class="mono">DATABASE</span>SQL</h3><p>Stores customer records, their features and the risk scores produced by the model, so history can be tracked over time.</p></div>
+      <div class="tech"><h3><span class="mono">COMMUNICATION</span>REST · JSON</h3><p>All three parts talk over HTTP using REST APIs and JSON — the standard way independent services exchange data.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIVA ================= -->
+<section id="viva">
+  <div class="wrap">
+    <h2>Viva / interview prep</h2>
+    <p class="section-sub">Simple explanations, the way you can actually say them out loud. Start with the 30-second pitch, then the common questions.</p>
+
+    <div class="pitch">
+      <h3>The 30-second pitch</h3>
+      <p>“My project is a Smart Churn Prediction System. Companies lose revenue when customers leave, so my system uses machine learning to predict which customers are likely to leave. The frontend is built in React, the backend in Java Spring Boot, and the ML model is served through a Python FastAPI service. The model gives each customer a risk score, the dashboard shows the high-risk customers, and the business can take a retention action — like an offer or a support call — before the customer actually leaves.”</p>
+    </div>
+
+    <details>
+      <summary>What is “churn”?</summary>
+      <div class="ans"><p>Churn means a customer stops using a company's service — cancels a subscription, stops recharging, or switches to a competitor. The churn rate is the percentage of customers who leave in a period.</p></div>
+    </details>
+    <details>
+      <summary>Why predict churn instead of just reacting after customers leave?</summary>
+      <div class="ans"><p>After a customer leaves, winning them back is difficult and expensive. Prediction gives the business time to act — a discount, a better plan, or fixing a complaint — while the customer is still with them. Keeping an existing customer is cheaper than acquiring a new one.</p></div>
+    </details>
+    <details>
+      <summary>What data does the model use?</summary>
+      <div class="ans"><p>Customer features such as tenure (how long they have been a customer), monthly charges, contract type, number of support calls, late payments, payment method and the type of service they use. On this page you can load your own CSV of customers from the dashboard; the built-in records are sample data, and a real deployment would use the company's actual customer history.</p></div>
+    </details>
+    <details>
+      <summary>How does the ML model learn?</summary>
+      <div class="ans"><p>It is trained on historical data of past customers where we already know the outcome — stayed or left. The model learns which patterns of features usually appear before a customer leaves. Then, for a new customer, it compares their features with those patterns and outputs a probability of churn, which we show as a risk score from 0 to 100. This is a classification problem: the output class is “will churn” or “will not churn”.</p></div>
+    </details>
+    <details>
+      <summary>Which algorithm does the real project use, and how accurate is it?</summary>
+      <div class="ans"><p>The real project uses a Gradient Boosting classifier trained on the Telco customer churn dataset, and the project README reports around 78% accuracy for it. Be careful in the viva: that number belongs to the trained model on the Telco data. The scorer on this web page is a transparent rule-based approximation built for demonstration — it has no accuracy figure, and you should say so honestly if asked. Its weights follow the same patterns the real model learns: short tenure, month-to-month contracts, many support calls, late payments and electronic-check payments raise the risk.</p></div>
+    </details>
+    <details>
+      <summary>Why is the ML part a separate FastAPI service instead of being inside Spring Boot?</summary>
+      <div class="ans"><p>Machine-learning libraries like scikit-learn are Python-based, while the main backend is Java. Keeping the model in its own FastAPI service means each part uses the best tool for its job, and either part can be updated or scaled independently. Spring Boot simply calls the FastAPI endpoint over HTTP and gets the score back. This is a microservices-style design.</p></div>
+    </details>
+    <details>
+      <summary>What does Spring Boot do in this project?</summary>
+      <div class="ans"><p>It is the middle layer: it exposes REST APIs to the React frontend, applies business logic, validates incoming data, reads and writes the SQL database, and forwards customer features to the FastAPI ML service for prediction.</p></div>
+    </details>
+    <details>
+      <summary>What is a risk score, exactly?</summary>
+      <div class="ans"><p>It is the model's predicted probability of churn, expressed as a number from 0 to 100. A score of 85 means the model believes this customer is very likely to leave. We group scores into bands — low (under 40), medium (40–69) and high (70+) — so the retention team knows where to focus first. On this page you can open any customer and see the score broken down feature by feature.</p></div>
+    </details>
+    <details>
+      <summary>How would you judge whether the model is good?</summary>
+      <div class="ans"><p>By testing it on historical customers it has not seen during training, and checking how often its predictions match what actually happened — using metrics like accuracy, precision and recall. For churn, recall matters a lot: missing a customer who actually leaves is costly. The trained Gradient Boosting model in the real project reports ~78% accuracy on the Telco dataset (per its README); the rule-based scorer on this page is a demo approximation and claims no accuracy.</p></div>
+    </details>
+    <details>
+      <summary>What are the limitations of this project?</summary>
+      <div class="ans"><p>The model is only as good as the data it is trained on — small or biased data gives weak predictions. Predictions are probabilities, not certainties, so some flagged customers would have stayed anyway. Also, customer behaviour changes over time, so the model needs periodic retraining on fresh data.</p></div>
+    </details>
+    <details>
+      <summary>How could you extend this project in the future?</summary>
+      <div class="ans"><p>Automatic retraining on new data, email/SMS alerts when a customer enters the high-risk band, explaining each prediction (which features pushed the score up), and A/B testing retention offers to measure which action actually saves the most customers.</p></div>
+    </details>
+
+    <div class="glossary">
+      <div class="term"><b>Churn</b><span>A customer leaving / cancelling a service.</span></div>
+      <div class="term"><b>Tenure</b><span>How long a customer has been with the company.</span></div>
+      <div class="term"><b>Feature</b><span>One input given to the model, e.g. monthly charges.</span></div>
+      <div class="term"><b>Classification</b><span>Predicting a category — here, churn or no-churn.</span></div>
+      <div class="term"><b>Gradient Boosting</b><span>An ML algorithm that builds many small decision trees in sequence, each correcting the previous one's errors.</span></div>
+      <div class="term"><b>REST API</b><span>A standard way for software parts to talk over HTTP using JSON.</span></div>
+      <div class="term"><b>Retention</b><span>Actions taken to keep a customer from leaving.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Smart Churn Prediction System — AI-Powered Customer Retention Platform</span>
+    <span>Java Spring Boot · React + Vite · Python FastAPI</span>
+    <span>Built-in customer records are sample/demo data. Scores on this page come from a transparent rule-based approximation — see the calibration note.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(ch){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+    });
+  }
+
+  /* ---------- Sample data (demo only) ---------- */
+  var SAMPLE = [
+    {id:"CUST-1001", name:"Aarav Sharma",    tenure:3,  charges:1890, contract:"Month-to-month", service:"Fiber optic", payment:"Electronic check", calls:6, late:3},
+    {id:"CUST-1002", name:"Priya Nair",      tenure:41, charges:1250, contract:"Two year",       service:"DSL",         payment:"Bank transfer",    calls:1, late:0},
+    {id:"CUST-1003", name:"Rohan Mehta",     tenure:8,  charges:2100, contract:"Month-to-month", service:"Fiber optic", payment:"Electronic check", calls:5, late:2},
+    {id:"CUST-1004", name:"Sneha Iyer",      tenure:19, charges:980,  contract:"One year",       service:"DSL",         payment:"Credit card",      calls:2, late:1},
+    {id:"CUST-1005", name:"Karan Patel",     tenure:2,  charges:1650, contract:"Month-to-month", service:"Fiber optic", payment:"Electronic check", calls:7, late:4},
+    {id:"CUST-1006", name:"Ananya Gupta",    tenure:56, charges:1420, contract:"Two year",       service:"Fiber optic", payment:"Bank transfer",    calls:0, late:0},
+    {id:"CUST-1007", name:"Vikram Singh",    tenure:11, charges:1740, contract:"Month-to-month", service:"DSL",         payment:"Mailed check",     calls:4, late:2},
+    {id:"CUST-1008", name:"Divya Reddy",     tenure:27, charges:1130, contract:"One year",       service:"Fiber optic", payment:"Credit card",      calls:1, late:0},
+    {id:"CUST-1009", name:"Arjun Malhotra",  tenure:5,  charges:1980, contract:"Month-to-month", service:"Fiber optic", payment:"Electronic check", calls:3, late:3},
+    {id:"CUST-1010", name:"Meera Joshi",     tenure:34, charges:870,  contract:"Two year",       service:"DSL",         payment:"Bank transfer",    calls:1, late:1},
+    {id:"CUST-1011", name:"Aditya Verma",    tenure:14, charges:1520, contract:"One year",       service:"Fiber optic", payment:"Credit card",      calls:3, late:1},
+    {id:"CUST-1012", name:"Kavya Menon",     tenure:9,  charges:1690, contract:"Month-to-month", service:"DSL",         payment:"Electronic check", calls:5, late:1},
+    {id:"CUST-1013", name:"Rahul Khanna",    tenure:63, charges:1310, contract:"Two year",       service:"Fiber optic", payment:"Bank transfer",    calls:0, late:0},
+    {id:"CUST-1014", name:"Ishita Bose",     tenure:16, charges:1180, contract:"One year",       service:"DSL",         payment:"Mailed check",     calls:2, late:2},
+    {id:"CUST-1015", name:"Nikhil Rao",      tenure:6,  charges:2230, contract:"Month-to-month", service:"Fiber optic", payment:"Electronic check", calls:6, late:2},
+    {id:"CUST-1016", name:"Pooja Desai",     tenure:22, charges:1040, contract:"One year",       service:"Fiber optic", payment:"Credit card",      calls:1, late:0}
+  ];
+
+  /* ---------- The weighted rule-based scoring model ----------
+     One model scores everyone: sample customers, uploaded CSV rows
+     and the predictor. Weights match the table in "How scoring works". */
+  var KNOWN_CONTRACTS = ["Month-to-month","One year","Two year"];
+  var KNOWN_SERVICES  = ["Fiber optic","DSL","No internet"];
+
+  function scoreFeatures(f){
+    var parts = [];
+    function add(label, detail, points){ parts.push({label:label, detail:detail, points:points}); }
+
+    add("Base score", "Every customer starts here", 12);
+
+    if(f.tenure <= 6)       add("Tenure", f.tenure + " months — brand new customers churn the most", 22);
+    else if(f.tenure <= 12) add("Tenure", f.tenure + " months — still in the early, high-churn period", 14);
+    else if(f.tenure <= 24) add("Tenure", f.tenure + " months — settling in", 6);
+    else if(f.tenure <= 48) add("Tenure", f.tenure + " months — established customer", -4);
+    else                    add("Tenure", f.tenure + " months — long-term, loyal customer", -10);
+
+    if(f.contract === "Month-to-month") add("Contract", "Month-to-month — no lock-in, free to leave at any time", 20);
+    else if(f.contract === "One year")  add("Contract", "One year contract — some lock-in", 2);
+    else if(f.contract === "Two year")  add("Contract", "Two year contract — strong lock-in", -12);
+    else add("Contract", f.contract ? "“" + f.contract + "” is not a recognised contract type — not scored" : "Not provided — not scored", 0);
+
+    if(f.calls == null) add("Support calls", "Not provided — not scored", 0);
+    else add("Support calls",
+      f.calls + (f.calls === 1 ? " support call" : " support calls") + " recently" +
+      (f.calls >= 5 ? " — repeated problems usually mean a frustrated customer" : (f.calls >= 3 ? " — possible unresolved issues" : "")),
+      Math.min(f.calls * 4, 20));
+
+    if(f.late == null) add("Late payments", "Not provided — not scored", 0);
+    else add("Late payments",
+      f.late + (f.late === 1 ? " late payment" : " late payments") + " in the last 6 months" +
+      (f.late >= 3 ? " — a common early sign of disengagement" : ""),
+      Math.min(f.late * 6, 24));
+
+    if(f.charges >= 2000)     add("Monthly charges", "₹" + f.charges + " — high bill; price is a common reason to look at competitors", 10);
+    else if(f.charges >= 1500) add("Monthly charges", "₹" + f.charges + " — above-average bill", 5);
+    else if(f.charges < 1000)  add("Monthly charges", "₹" + f.charges + " — low bill, less price pressure", -4);
+    else                       add("Monthly charges", "₹" + f.charges + " — mid-range bill", 0);
+
+    if(f.service === "Fiber optic")   add("Internet service", "Fiber optic — premium plan with higher expectations", 5);
+    else if(f.service === "DSL")      add("Internet service", "DSL", 0);
+    else if(f.service === "No internet") add("Internet service", "No internet service", -6);
+    else add("Internet service", f.service ? "“" + f.service + "” is not a recognised service type — not scored" : "Not provided — not scored", 0);
+
+    if(!f.payment) add("Payment method", "Not provided — not scored", 0);
+    else if(/electronic check/i.test(f.payment)) add("Payment method", "Electronic check — historically the highest-churn payment method in the Telco data", 8);
+    else add("Payment method", f.payment, 0);
+
+    var raw = 0;
+    parts.forEach(function(p){ raw += p.points; });
+    var score = Math.max(2, Math.min(98, raw));
+    return { score: score, raw: raw, parts: parts };
+  }
+
+  function band(risk){ return risk >= 70 ? "high" : (risk >= 40 ? "medium" : "low"); }
+  function bandLabel(b){ return b === "high" ? "High risk" : (b === "medium" ? "Medium risk" : "Low risk"); }
+  function bandColor(b){ return b === "high" ? "var(--red)" : (b === "medium" ? "var(--amber)" : "var(--green)"); }
+  function chipClass(b){ return b === "medium" ? "med" : b; }
+
+  function actionFor(c){
+    var b = band(c.risk);
+    if(b === "high") return "Personal retention call within 24 hrs + offer a better plan or discount";
+    if(b === "medium") return "Send a personalised loyalty offer and a check-in message";
+    return "No urgent action — keep engaged, re-score next month";
+  }
+
+  function computeIssues(c){
+    var iss = [];
+    if(KNOWN_CONTRACTS.indexOf(c.contract) === -1)
+      iss.push(c.contract ? ("Contract type “" + c.contract + "” is not a recognised value — the contract factor was left out of the score (0 points), not guessed.")
+                          : "Contract type not provided — the contract factor was left out of the score (0 points), not guessed.");
+    if(c.calls == null) iss.push("Support calls not provided — that factor was left out of the score (0 points), not guessed.");
+    if(c.late == null)  iss.push("Late payments not provided — that factor was left out of the score (0 points), not guessed.");
+    if(KNOWN_SERVICES.indexOf(c.service) === -1)
+      iss.push(c.service ? ("Internet service “" + c.service + "” is not a recognised value — that factor was left out of the score (0 points), not guessed.")
+                         : "Internet service not provided — that factor was left out of the score (0 points), not guessed.");
+    if(!c.payment) iss.push("Payment method not provided — that factor was left out of the score (0 points), not guessed.");
+    (c.extraIssues || []).forEach(function(x){ iss.push(x); });
+    return iss;
+  }
+
+  function prepare(rows){
+    return rows.map(function(c){
+      var s = scoreFeatures(c);
+      c.risk = s.score; c.rawScore = s.raw; c.parts = s.parts;
+      var positives = s.parts.filter(function(p){ return p.points > 0 && p.label !== "Base score"; })
+                             .sort(function(a,b){ return b.points - a.points; });
+      c.topReason = positives.length ? positives[0].detail : "No strong warning signs — stable customer profile";
+      c.topReasons = positives.slice(0,3).map(function(p){ return p.detail; });
+      if(!c.topReasons.length){
+        var negatives = s.parts.filter(function(p){ return p.points < 0; }).sort(function(a,b){ return a.points - b.points; });
+        c.topReasons = negatives.slice(0,3).map(function(p){ return p.detail; });
+      }
+      if(!c.topReasons.length) c.topReasons = ["No single strong factor — the score comes from the overall combination of features."];
+      c.issues = computeIssues(c);
+      return c;
+    });
+  }
+
+  /* ---------- Dataset state ---------- */
+  var dataset = { kind:"sample", label:"sample_customers (16 demo records)", rows: prepare(SAMPLE.slice()) };
+  var state = { q:"", risk:"all", segment:"all", sort:"risk-desc" };
+
+  function datasetStats(rows){
+    var high = 0, med = 0, sum = 0;
+    rows.forEach(function(c){ var b = band(c.risk); if(b === "high") high++; else if(b === "medium") med++; sum += c.risk; });
+    return { total: rows.length, high: high, med: med, low: rows.length - high - med,
+             avg: rows.length ? Math.round(sum / rows.length) : 0 };
+  }
+
+  /* ---------- Stats ---------- */
+  function animateNum(el, to){
+    if(!el) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var from = parseInt(el.textContent,10); if(isNaN(from) || reduce){ el.textContent = to; return; }
+    var start = null;
+    function step(ts){ if(!start) start = ts; var t = Math.min(1,(ts-start)/650); el.textContent = Math.round(from + (to-from)*(1-Math.pow(1-t,3))); if(t<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function renderStats(){
+    var st = datasetStats(dataset.rows);
+    animateNum(document.getElementById("statTotal"), st.total);
+    animateNum(document.getElementById("statHigh"), st.high);
+    animateNum(document.getElementById("statMed"), st.med);
+    animateNum(document.getElementById("statAvg"), st.avg);
+    var isSample = dataset.kind === "sample";
+    document.getElementById("statTotalLbl").textContent = isSample ? "Customers in demo" : "Customers in your data";
+    document.getElementById("statTotalSub").textContent = isSample ? "Sample records, not real users" : "Rows scored from your uploaded CSV";
+    document.getElementById("statAvgSub").textContent = isSample ? "Across the sample set" : "Across your uploaded customers";
+    var tag = document.getElementById("datasetTag");
+    tag.textContent = isSample ? "Sample data · demo" : "Your uploaded data";
+    tag.className = "dataset-tag " + (isSample ? "sample" : "upload");
+    document.getElementById("datasetNote").textContent = "dataset: " + dataset.label;
+  }
+
+  /* ---------- Charts (hand-built SVG) ---------- */
+  function barChart(elId, rows, maxVal){
+    var el = document.getElementById(elId);
+    var W = 460, rowH = 46, top = 6;
+    var H = top + rows.length * rowH + 4;
+    var labelW = 138, valW = 44;
+    var barMax = W - labelW - valW;
+    var grads = { "var(--red)":"gRed", "var(--amber)":"gAmber", "var(--green)":"gGreen", "var(--brand)":"gBrand", "var(--violet)":"gViolet" };
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bar chart"><defs>'
+      + '<linearGradient id="gRed" x1="0" x2="1"><stop offset="0" stop-color="#e11d48"/><stop offset="1" stop-color="#fb7185"/></linearGradient>'
+      + '<linearGradient id="gAmber" x1="0" x2="1"><stop offset="0" stop-color="#d97706"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>'
+      + '<linearGradient id="gGreen" x1="0" x2="1"><stop offset="0" stop-color="#0d9488"/><stop offset="1" stop-color="#14b8a6"/></linearGradient>'
+      + '<linearGradient id="gBrand" x1="0" x2="1"><stop offset="0" stop-color="#0f766e"/><stop offset="1" stop-color="#0284c7"/></linearGradient>'
+      + '<linearGradient id="gViolet" x1="0" x2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>';
+    rows.forEach(function(r, i){
+      var y = top + i * rowH;
+      var w = Math.max(3, (r.value / maxVal) * barMax);
+      var fill = grads[r.color] ? ("url(#"+grads[r.color]+")") : r.color;
+      svg += '<text x="0" y="' + (y + 21) + '" font-size="13" font-weight="700" fill="var(--ink-2)">' + esc(r.label) + '</text>';
+      svg += '<rect x="' + labelW + '" y="' + (y + 6) + '" width="' + barMax + '" height="20" rx="7" fill="var(--surface-2)" stroke="var(--line)"/>';
+      svg += '<rect x="' + labelW + '" y="' + (y + 6) + '" width="' + w + '" height="20" rx="7" fill="' + fill + '"/>';
+      svg += '<text x="' + (labelW + barMax + 10) + '" y="' + (y + 21) + '" font-size="13" font-weight="700" font-family="IBM Plex Mono, monospace" fill="var(--ink)">' + esc(r.display) + '</text>';
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+  function donutChart(elId, st){
+    var el = document.getElementById(elId); if(!el) return;
+    var total = Math.max(st.total,1);
+    var segs = [
+      {label:"High risk", value:st.high, color:"#e11d48", soft:"var(--red-soft)"},
+      {label:"Medium risk", value:st.med, color:"#f59e0b", soft:"var(--amber-soft)"},
+      {label:"Low risk", value:st.low, color:"#0d9488", soft:"var(--brand-soft)"}
+    ];
+    var C = 2*Math.PI*52, offset = 0, circles = "";
+    segs.forEach(function(s){
+      var len = (s.value/total)*C;
+      if(s.value>0) circles += '<circle cx="70" cy="70" r="52" fill="none" stroke="'+s.color+'" stroke-width="20" stroke-dasharray="'+Math.max(len-3,0)+' '+(C-len+3)+'" stroke-dashoffset="'+(-offset)+'" transform="rotate(-90 70 70)" stroke-linecap="round"/>';
+      offset += len;
+    });
+    var pct = function(v){ return total ? Math.round(v/total*100) : 0; };
+    el.innerHTML = '<div class="donut-wrap"><svg viewBox="0 0 140 140" role="img" aria-label="Risk distribution donut chart"><circle cx="70" cy="70" r="52" fill="none" stroke="var(--surface-2)" stroke-width="20"/>'+circles+'<text x="70" y="68" text-anchor="middle" font-size="26" font-weight="800" font-family="Sora,sans-serif" fill="var(--ink)">'+st.total+'</text><text x="70" y="88" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink-3)">CUSTOMERS</text></svg>'
+      + '<div class="donut-legend">'
+      + segs.map(function(s){ return '<div><b style="color:'+s.color+'">'+s.value+' · '+pct(s.value)+'%</b><span>'+s.label+'</span></div>'; }).join("")
+      + '</div></div>';
+  }
+
+  function scatterChart(elId, rows){
+    var el = document.getElementById(elId);
+    var W = 920, H = 300, padL = 58, padR = 16, padT = 14, padB = 36;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var maxT = 72, maxC = 2500;
+    rows.forEach(function(c){ if(c.tenure > maxT) maxT = c.tenure; if(c.charges > maxC) maxC = Math.ceil(c.charges / 500) * 500; });
+    function X(t){ return padL + (t / maxT) * plotW; }
+    function Y(v){ return padT + plotH - (v / maxC) * plotH; }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Scatter chart of tenure versus monthly charges, coloured by risk band">';
+    svg += '<rect x="' + padL + '" y="' + padT + '" width="' + (plotW*0.28) + '" height="' + (plotH*0.42) + '" rx="10" fill="var(--red)" fill-opacity="0.09"/>';
+    svg += '<text x="' + (padL+10) + '" y="' + (padT+18) + '" font-size="11" font-weight="800" fill="var(--red)">DANGER ZONE</text>';
+    var i, v;
+    for(i = 0; i <= 4; i++){
+      v = (maxC / 4) * i;
+      svg += '<line x1="' + padL + '" y1="' + Y(v) + '" x2="' + (W - padR) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (Y(v) + 4) + '" font-size="11" text-anchor="end" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace">₹' + Math.round(v) + '</text>';
+    }
+    for(i = 0; i <= 6; i++){
+      var t = (maxT / 6) * i;
+      svg += '<text x="' + X(t) + '" y="' + (H - 18) + '" font-size="11" text-anchor="middle" fill="var(--ink-3)" font-family="IBM Plex Mono, monospace">' + Math.round(t) + '</text>';
+    }
+    svg += '<text x="' + (padL + plotW / 2) + '" y="' + (H - 2) + '" font-size="11" text-anchor="middle" fill="var(--ink-3)">Tenure (months)</text>';
+    svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" stroke="var(--line)"/>';
+    svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="var(--line)"/>';
+    rows.forEach(function(c){
+      svg += '<circle cx="' + X(c.tenure).toFixed(1) + '" cy="' + Y(c.charges).toFixed(1) + '" r="7" fill="' + bandColor(band(c.risk)) + '" fill-opacity="0.85" stroke="var(--surface)" stroke-width="1.2"><title>' + esc(c.name) + ' (' + esc(c.id) + ') — risk ' + c.risk + ', tenure ' + c.tenure + ' mo, ₹' + c.charges + '/mo</title></circle>';
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+
+  function renderCharts(){
+    var rows = dataset.rows;
+    var st = datasetStats(rows);
+    donutChart("riskChart", st);
+
+    var contractRows = KNOWN_CONTRACTS.map(function(ct){
+      var group = rows.filter(function(c){ return c.contract === ct; });
+      if(!group.length) return {label:ct, value:0, display:"–", color:"var(--brand)"};
+      var a = Math.round(group.reduce(function(s,c){ return s + c.risk; }, 0) / group.length);
+      return {label:ct, value:a, display:String(a), color:(ct==="Month-to-month" ? "var(--red)" : (ct==="One year" ? "var(--amber)" : "var(--violet)"))};
+    });
+    barChart("contractChart", contractRows, 100);
+    scatterChart("scatterChart", rows);
+  }
+
+  /* ---------- Spotlight ---------- */
+  function renderSpotlight(){
+    var el = document.getElementById("spotlight");
+    var highs = dataset.rows.filter(function(c){ return band(c.risk) === "high"; })
+                            .sort(function(a,b){ return b.risk - a.risk; }).slice(0,3);
+    if(!highs.length){
+      el.innerHTML = '<h4>High-risk spotlight</h4><p>No high-risk customers in the current dataset — nobody needs an urgent retention call right now.</p><div class="spot-grid"></div>';
+      return;
+    }
+    el.innerHTML = '<h4>High-risk spotlight — act on these first</h4>' +
+      '<p>The ' + highs.length + ' riskiest customers in the current dataset. Tap one to see the full score breakdown.</p>' +
+      '<div class="spot-grid">' + highs.map(function(c){
+        return '<button type="button" class="spot-card" data-id="' + esc(c.id) + '">' +
+          '<span style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span><span class=\"avatar high\" aria-hidden=\"true\">' + esc(c.name.split(' ').map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase()) + '</span><span class="nm">' + esc(c.name) + '</span></span><span class="sc">' + c.risk + '</span></span>' + '<span class="risk-chip risk-high" style="margin-top:8px;display:inline-block">High risk · Act first</span>' +
+          '<span class="rs">' + esc(c.topReason) + '</span>' +
+          '<span class="ac" style="display:block">' + esc(actionFor(c)) + '</span>' +
+        '</button>';
+      }).join("") + '</div>';
+    var btns = el.querySelectorAll(".spot-card");
+    for(var i = 0; i < btns.length; i++){
+      btns[i].addEventListener("click", function(){ showDetail(this.getAttribute("data-id")); });
+    }
+  }
+
+  /* ---------- Customer table ---------- */
+  var tbody = document.getElementById("custBody");
+  var emptyMsg = document.getElementById("emptyMsg");
+  var detail = document.getElementById("detailPanel");
+
+  function filteredRows(){
+    var list = dataset.rows.filter(function(c){
+      if(state.risk !== "all" && band(c.risk) !== state.risk) return false;
+      if(state.segment !== "all" && c.contract !== state.segment) return false;
+      if(state.q){
+        var q = state.q.toLowerCase();
+        if(c.name.toLowerCase().indexOf(q) === -1 && c.id.toLowerCase().indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    list.sort(function(a,b){
+      if(state.sort === "risk-desc") return b.risk - a.risk;
+      if(state.sort === "risk-asc") return a.risk - b.risk;
+      if(state.sort === "charges-desc") return b.charges - a.charges;
+      if(state.sort === "charges-asc") return a.charges - b.charges;
+      if(state.sort === "tenure-asc") return a.tenure - b.tenure;
+      if(state.sort === "tenure-desc") return b.tenure - a.tenure;
+      return 0;
+    });
+    return list;
+  }
+
+  function renderTable(){
+    var list = filteredRows();
+    emptyMsg.style.display = list.length ? "none" : "block";
+    tbody.innerHTML = list.map(function(c){
+      var b = band(c.risk);
+      return '<tr tabindex="0" data-id="' + esc(c.id) + '">' +
+        '<td class="plain"><span class="avatar ' + b + '" aria-hidden="true">' + esc(c.name.split(' ').map(function(w){return w.charAt(0);}).join('').slice(0,2).toUpperCase()) + '</span><span class="nm">' + esc(c.name) + '</span><span class="id">' + esc(c.id) + '</span>' +
+          (c.issues.length ? '<span class="cust-note">Some values missing — open for details</span>' : '') + '</td>' +
+        '<td data-label="Risk score"><span class="score-cell"><span class="score-bar"><span class="score-fill" style="width:' + c.risk + '%;background:' + bandColor(b) + '"></span></span><span class="score-num">' + c.risk + '</span></span></td>' +
+        '<td data-label="Band"><span class="risk-chip risk-' + chipClass(b) + '">' + bandLabel(b) + '</span></td>' +
+        '<td data-label="Tenure">' + c.tenure + ' mo</td>' +
+        '<td data-label="Monthly bill">₹' + c.charges + '</td>' +
+        '<td data-label="Contract">' + esc(c.contract || "—") + '</td>' +
+        '<td data-label="Top reason">' + esc(c.topReason) + '</td>' +
+        '<td data-label="Suggested action">' + esc(actionFor(c)) + '</td>' +
+      '</tr>';
+    }).join("");
+    var trs = tbody.querySelectorAll("tr");
+    for(var i = 0; i < trs.length; i++){
+      trs[i].addEventListener("click", function(){ showDetail(this.getAttribute("data-id")); });
+      trs[i].addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); showDetail(this.getAttribute("data-id")); } });
+    }
+  }
+
+  function renderAll(){
+    renderStats();
+    renderCharts();
+    renderSpotlight();
+    renderTable();
+  }
+
+  /* ---------- Contribution table (shared by detail + predictor) ---------- */
+  function contribRowsHTML(res){
+    var html = res.parts.map(function(p){
+      var cls = p.points > 0 ? "pos" : (p.points < 0 ? "neg" : "");
+      var pts = p.points > 0 ? "+" + p.points : String(p.points);
+      return '<tr><td class="f">' + esc(p.label) + '</td><td class="d">' + esc(p.detail) + '</td><td class="p ' + cls + '">' + pts + '</td></tr>';
+    }).join("");
+    var note = res.raw !== res.score ? ' <span style="font-weight:400;font-size:.8rem">(raw total ' + res.raw + ', clamped to the 2–98 range)</span>' : "";
+    html += '<tr class="total"><td colspan="2">Final risk score' + note + '</td><td class="p">' + res.score + '</td></tr>';
+    return html;
+  }
+
+  /* ---------- Detail panel ---------- */
+  function showDetail(id){
+    var c = null;
+    dataset.rows.forEach(function(x){ if(x.id === id) c = x; });
+    if(!c) return;
+    var b = band(c.risk);
+    var reasons = c.topReasons.map(function(r){ return "<li>" + esc(r) + "</li>"; }).join("");
+    function cell(k, v){ return '<div class="cell"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>'; }
+    var issuesHTML = "";
+    if(c.issues.length){
+      issuesHTML = '<div class="issues"><b>Missing or unusable values in the data for this customer:</b><ul>' +
+        c.issues.map(function(x){ return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+    }
+    detail.innerHTML =
+      '<button type="button" class="btn close-btn" id="detailClose">Close</button>' +
+      '<h4>' + esc(c.name) + ' <span class="mono" style="font-size:.78rem;color:var(--ink-3)">' + esc(c.id) + '</span></h4>' +
+      '<span class="risk-chip risk-' + chipClass(b) + '">' + bandLabel(b) + ' · score ' + c.risk + '/100</span>' +
+      '<div class="detail-grid">' +
+        cell("Tenure", c.tenure + " months") +
+        cell("Monthly charges", "₹" + c.charges) +
+        cell("Total charges", c.totalCharges != null ? "₹" + c.totalCharges : "Not in data") +
+        cell("Contract", esc(c.contract || "Not provided")) +
+        cell("Service", esc(c.service || "Not provided")) +
+        cell("Payment method", esc(c.payment || "Not provided")) +
+        cell("Support calls", c.calls != null ? c.calls + " (recent)" : "Not provided") +
+        cell("Late payments", c.late != null ? String(c.late) : "Not provided") +
+      '</div>' +
+      '<h4 style="margin-top:18px;font-size:1rem">Top reasons for this score</h4>' +
+      '<ul class="why">' + reasons + '</ul>' +
+      '<div class="contrib"><h5>Full score breakdown — every point accounted for</h5><table><tbody>' +
+        contribRowsHTML({parts: c.parts, raw: c.rawScore, score: c.risk}) +
+      '</tbody></table></div>' +
+      issuesHTML +
+      '<div class="cust-action" style="display:block"><b>Recommended retention action:</b> ' + esc(actionFor(c)) + '</div>' +
+      '<p class="fineprint">' + (dataset.kind === "sample"
+          ? "Sample customer — demo data only, scored by the transparent rule-based model on this page."
+          : "From your uploaded CSV, scored in your browser by the transparent rule-based model on this page.") +
+        ' In the full system, this explanation is generated from the features the trained model weighted most heavily for this customer.</p>';
+    detail.classList.add("open");
+    document.getElementById("detailClose").addEventListener("click", function(){
+      detail.classList.remove("open");
+      detail.innerHTML = "";
+    });
+    detail.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  function closeDetail(){ detail.classList.remove("open"); detail.innerHTML = ""; }
+
+  /* ---------- Filters / sorting controls ---------- */
+  document.getElementById("searchBox").addEventListener("input", function(){ state.q = this.value; renderTable(); });
+  document.getElementById("segmentFilter").addEventListener("change", function(){ state.segment = this.value; renderTable(); });
+  var sortSel = document.getElementById("sortSel");
+  sortSel.addEventListener("change", function(){ state.sort = this.value; renderTable(); });
+  var segBtns = document.querySelectorAll(".seg button");
+  segBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      segBtns.forEach(function(x){ x.setAttribute("aria-pressed","false"); });
+      btn.setAttribute("aria-pressed","true");
+      state.risk = btn.getAttribute("data-risk");
+      renderTable();
+    });
+  });
+  var thBtns = document.querySelectorAll(".cust-tbl th button[data-sortkey]");
+  thBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var key = btn.getAttribute("data-sortkey");
+      var descFirst = (key !== "tenure");
+      var descVal = key + "-desc", ascVal = key + "-asc";
+      state.sort = (state.sort === descVal) ? ascVal : (state.sort === ascVal ? descVal : (descFirst ? descVal : ascVal));
+      sortSel.value = state.sort;
+      renderTable();
+    });
+  });
+
+  /* ---------- Predictor (same model) ---------- */
+  var inTenure = document.getElementById("inTenure"),
+      inCharges = document.getElementById("inCharges"),
+      inCalls = document.getElementById("inCalls"),
+      inLate = document.getElementById("inLate"),
+      inContract = document.getElementById("inContract"),
+      inService = document.getElementById("inService"),
+      inPayment = document.getElementById("inPayment");
+
+  function predict(){
+    var f = {
+      tenure: +inTenure.value, charges: +inCharges.value,
+      calls: +inCalls.value, late: +inLate.value,
+      contract: inContract.value, service: inService.value,
+      payment: inPayment.value || null, totalCharges: null
+    };
+    document.getElementById("oTenure").textContent = f.tenure;
+    document.getElementById("oCharges").textContent = f.charges;
+    document.getElementById("oCalls").textContent = f.calls;
+    document.getElementById("oLate").textContent = f.late;
+
+    var res = scoreFeatures(f);
+    var b = band(res.score);
+    var gs = document.getElementById("gaugeScore");
+    gs.textContent = res.score;
+    gs.style.color = bandColor(b);
+    var fill = document.getElementById("gaugeFill");
+    fill.style.width = res.score + "%";
+    fill.style.background = bandColor(b);
+    document.getElementById("gaugeVerdict").textContent = bandLabel(b);
+    document.getElementById("gaugeAction").innerHTML = "<b>Recommended action:</b> " + esc(actionFor({risk: res.score}));
+    document.getElementById("gaugeContrib").innerHTML = contribRowsHTML(res);
+  }
+  [inTenure, inCharges, inCalls, inLate, inContract, inService, inPayment].forEach(function(el){
+    el.addEventListener("input", predict);
+    el.addEventListener("change", predict);
+  });
+
+  /* ================================================================
+     CSV upload — validation first, scoring second.
+     Nothing is scored from a file that fails a check, and a row
+     with a missing value is reported, never silently guessed.
+     ================================================================ */
+  var uploadStatus = document.getElementById("uploadStatus");
+  var csvFileInput = document.getElementById("csvFile");
+  var csvText = document.getElementById("csvText");
+  var pendingFile = null; /* {name, text} */
+
+  function showStatus(kind, html){
+    uploadStatus.className = "upload-status show " + kind;
+    uploadStatus.innerHTML = html;
+  }
+  function showError(title, msgs){
+    var list = msgs.map(function(m){ return "<li>" + m + "</li>"; }).join("");
+    showStatus("err", "<strong>" + esc(title) + "</strong><ul>" + list + "</ul>");
+  }
+
+  csvFileInput.addEventListener("change", function(){
+    var file = csvFileInput.files && csvFileInput.files[0];
+    pendingFile = null;
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      pendingFile = { name: file.name, text: String(reader.result || "") };
+      showStatus("ok", "File <strong>" + esc(file.name) + "</strong> selected (" + Math.max(1, Math.round(file.size / 1024)) + " KB). Press <strong>Validate &amp; score this data</strong> to check and score it.");
+    };
+    reader.onerror = function(){
+      showError("That file could not be read.", ["Your browser was unable to open the file. Try again, or open the file, copy its contents and paste them into the text box instead."]);
+    };
+    reader.readAsText(file);
+  });
+
+  /* --- CSV parsing (quotes, escaped quotes, CRLF) --- */
+  function parseCSV(text, delim){
+    var rows = [], row = [], field = "", inQuotes = false, i, ch;
+    for(i = 0; i < text.length; i++){
+      ch = text.charAt(i);
+      if(inQuotes){
+        if(ch === '"'){
+          if(text.charAt(i + 1) === '"'){ field += '"'; i++; }
+          else inQuotes = false;
+        } else field += ch;
+      } else if(ch === '"'){ inQuotes = true; }
+      else if(ch === delim){ row.push(field); field = ""; }
+      else if(ch === "\n"){ row.push(field); rows.push(row); row = []; field = ""; }
+      else if(ch !== "\r"){ field += ch; }
+    }
+    row.push(field); rows.push(row);
+    return rows.filter(function(r){
+      return !(r.length === 1 && r[0].trim() === "");
+    });
+  }
+
+  function detectDelimiter(text){
+    var lines = text.split(/\r?\n/), first = "";
+    for(var i = 0; i < lines.length; i++){ if(lines[i].trim()){ first = lines[i]; break; } }
+    var counts = { ",": 0, ";": 0, "\t": 0 }, best = null, bestN = 0, d;
+    for(d in counts){
+      var n = first.split(d).length - 1;
+      if(n > bestN){ bestN = n; best = d; }
+    }
+    return bestN > 0 ? best : null;
+  }
+
+  function parseNum(v){
+    if(v == null) return null;
+    var s = String(v).replace(/[₹$€£,\s]/g, "");
+    if(s === "") return null;
+    var n = Number(s);
+    return isFinite(n) ? n : null;
+  }
+
+  var HEADER_ALIASES = {
+    id:           ["customerid", "custid", "id"],
+    name:         ["customername", "name", "customer"],
+    tenure:       ["tenure", "tenuremonths", "months", "tenureinmonths"],
+    charges:      ["monthlycharges", "monthlycharge", "monthlybill", "monthly", "charges"],
+    totalCharges: ["totalcharges", "totalcharge"],
+    contract:     ["contracttype", "contract"],
+    payment:      ["paymentmethod", "payment"],
+    service:      ["internetservice", "service", "internet"],
+    calls:        ["supportcalls", "techsupportcalls", "calls", "supportcallsinlast3months"],
+    late:         ["latepayments", "latepayment", "late", "latepaymentsinlast6months"]
+  };
+
+  function normContract(v){
+    if(!v) return "";
+    var s = v.toLowerCase();
+    if(/month/.test(s)) return "Month-to-month";
+    if(/two|2\s*-?\s*year|24/.test(s)) return "Two year";
+    if(/one|1\s*-?\s*year|12\s*month|annual|yearly/.test(s)) return "One year";
+    return v;
+  }
+  function normService(v){
+    if(!v) return "";
+    var s = v.toLowerCase();
+    if(/fiber|fibre/.test(s)) return "Fiber optic";
+    if(/dsl/.test(s)) return "DSL";
+    if(/^(no|none)/.test(s)) return "No internet";
+    return v;
+  }
+
+  function loadCSV(text, sourceName){
+    /* 1 — empty check */
+    if(!text || !text.trim()){
+      showError("Nothing to score — the input is empty.", [
+        "No readable content was found. Choose a .csv file that contains customer rows, or paste CSV text into the box."
+      ]);
+      return;
+    }
+
+    /* 2 — is it even text / a known binary format? */
+    var head = text.slice(0, 8);
+    if(head.indexOf("%PDF") === 0){
+      showError("That is a PDF file, not a CSV.", [
+        "PDFs cannot be scored as customer data. Export the table as CSV from your spreadsheet or report tool, then try again."
+      ]);
+      return;
+    }
+    if(head.indexOf("PK") === 0){
+      showError("That looks like a ZIP-based file (Excel .xlsx, Word .docx or a zip), not a CSV.", [
+        "Open it in Excel / Google Sheets and use File → Save or Download as → CSV (.csv), then load that file."
+      ]);
+      return;
+    }
+    var sample = text.slice(0, 4000), badChars = 0, i, code;
+    for(i = 0; i < sample.length; i++){
+      code = sample.charCodeAt(i);
+      if(code === 0 || code === 0xFFFD || (code < 9) || (code > 13 && code < 32)) badChars++;
+    }
+    if(badChars > 0 && badChars / sample.length > 0.02){
+      showError("That file does not contain readable text.", [
+        "More than 2% of the content is binary or garbled characters, so it is probably not a plain-text CSV. Re-export it as CSV (UTF-8) and try again — no scores were invented from it."
+      ]);
+      return;
+    }
+
+    /* 3 — structure: delimiter + rows */
+    var delim = detectDelimiter(text);
+    if(!delim){
+      showError("No CSV columns could be found.", [
+        "The first line has no commas, semicolons or tabs separating column names. A CSV must start with a header row like: customer_id, tenure, monthly_charges, …"
+      ]);
+      return;
+    }
+    var rows = parseCSV(text.replace(/^﻿/, ""), delim);
+    if(rows.length < 2){
+      showError("The file has a header row but no customer rows.", [
+        "Add at least one row of customer data under the headers and try again."
+      ]);
+      return;
+    }
+
+    /* 4 — required columns */
+    var headersRaw = rows[0];
+    var headers = headersRaw.map(function(h){ return h.toLowerCase().replace(/[\s_\-]+/g, ""); });
+    var colIdx = {};
+    Object.keys(HEADER_ALIASES).forEach(function(key){
+      colIdx[key] = -1;
+      HEADER_ALIASES[key].forEach(function(alias){
+        var p = headers.indexOf(alias);
+        if(p !== -1 && colIdx[key] === -1) colIdx[key] = p;
+      });
+    });
+    var missingCols = [];
+    if(colIdx.id === -1 && colIdx.name === -1) missingCols.push("a customer id column (e.g. customer_id)");
+    if(colIdx.tenure === -1) missingCols.push("a tenure column (months with the company)");
+    if(colIdx.charges === -1) missingCols.push("a monthly charges column (e.g. monthly_charges)");
+    if(missingCols.length){
+      showError("Required column(s) are missing, so no rows were scored.", missingCols.map(function(m){
+        return "Missing: <strong>" + esc(m) + "</strong>.";
+      }).concat([
+        "Columns found in your file: <span class='mono'>" + esc(headersRaw.join(", ")) + "</span>",
+        "Rename or add the missing columns — the template button above shows the exact format — then load the file again."
+      ]));
+      return;
+    }
+
+    /* 5 — build customers, reporting bad rows instead of guessing */
+    function cell(row, key){
+      var p = colIdx[key];
+      if(p === -1 || p >= row.length) return "";
+      return String(row[p]).trim();
+    }
+    var customers = [], skipped = [], extraNotes = [];
+    ["contract", "payment", "service", "calls", "late", "totalCharges"].forEach(function(key){
+      if(colIdx[key] === -1){
+        var label = {contract:"contract_type", payment:"payment_method", service:"internet_service", calls:"support_calls", late:"late_payments", totalCharges:"total_charges"}[key];
+        extraNotes.push("No <span class='mono'>" + label + "</span> column in this file — that factor is left out of every score (0 points), not guessed.");
+      }
+    });
+
+    for(var r = 1; r < rows.length; r++){
+      var row = rows[r], lineNo = r + 1;
+      var id = cell(row, "id") || cell(row, "name") || ("Row " + lineNo);
+      var name = cell(row, "name") || id;
+      var tenure = parseNum(cell(row, "tenure"));
+      var charges = parseNum(cell(row, "charges"));
+      var problems = [];
+      if(tenure == null) problems.push("tenure value “" + esc(cell(row, "tenure") || "(blank)") + "” is missing or not a number");
+      if(charges == null) problems.push("monthly charges value “" + esc(cell(row, "charges") || "(blank)") + "” is missing or not a number");
+      if(problems.length){
+        skipped.push({ line: lineNo, id: id, reason: problems.join("; ") });
+        continue;
+      }
+      var custIssues = [];
+      var calls = null, late = null;
+      if(colIdx.calls !== -1){
+        var cv = cell(row, "calls");
+        if(cv !== ""){ calls = parseNum(cv); if(calls == null) custIssues.push("support_calls value “" + cv + "” is not a number — that factor was left out of this row's score."); }
+      }
+      if(colIdx.late !== -1){
+        var lv = cell(row, "late");
+        if(lv !== ""){ late = parseNum(lv); if(late == null) custIssues.push("late_payments value “" + lv + "” is not a number — that factor was left out of this row's score."); }
+      }
+      customers.push({
+        id: id, name: name,
+        tenure: tenure, charges: charges,
+        totalCharges: colIdx.totalCharges === -1 ? null : parseNum(cell(row, "totalCharges")),
+        contract: normContract(cell(row, "contract")),
+        service: normService(cell(row, "service")),
+        payment: cell(row, "payment") || null,
+        calls: calls, late: late,
+        extraIssues: custIssues
+      });
+    }
+
+    if(!customers.length){
+      var msgs = ["Every data row had a problem, so nothing could be scored honestly:"];
+      skipped.slice(0, 8).forEach(function(s){ msgs.push("Row " + s.line + " (" + esc(s.id) + "): " + s.reason + "."); });
+      if(skipped.length > 8) msgs.push("…and " + (skipped.length - 8) + " more rows with similar problems.");
+      showError("No rows could be scored.", msgs);
+      return;
+    }
+
+    /* 6 — success: switch the whole dashboard to this dataset */
+    dataset = {
+      kind: "upload",
+      label: sourceName + " (" + customers.length + " scored customers)",
+      rows: prepare(customers)
+    };
+    closeDetail();
+    renderAll();
+
+    var st = datasetStats(dataset.rows);
+    var html = "<strong>Your data is loaded and scored.</strong> " +
+      "Summary: <strong>" + st.total + " customers</strong> · <strong>" + st.high + " high-risk</strong> · " +
+      st.med + " medium-risk · " + st.low + " low-risk · <strong>average risk " + st.avg + "</strong>. " +
+      "The dashboard, charts and counts above now show your data. Use “Back to sample data” any time to return to the demo set.";
+    if(skipped.length){
+      html += "<br><strong>" + skipped.length + " row(s) were NOT scored</strong> because a needed value was missing or unreadable:";
+      html += "<ul>" + skipped.slice(0, 8).map(function(s){
+        return "<li>Row " + s.line + " (" + esc(s.id) + "): " + s.reason + ".</li>";
+      }).join("") + (skipped.length > 8 ? "<li>…and " + (skipped.length - 8) + " more.</li>" : "") + "</ul>";
+    }
+    if(extraNotes.length) html += "<ul>" + extraNotes.map(function(n){ return "<li>" + n + "</li>"; }).join("") + "</ul>";
+    showStatus("ok", html);
+    document.getElementById("dashboard").scrollIntoView({behavior:"smooth"});
+  }
+
+  document.getElementById("loadCsvBtn").addEventListener("click", function(){
+    if(pendingFile){ loadCSV(pendingFile.text, pendingFile.name); }
+    else if(csvText.value.trim()){ loadCSV(csvText.value, "pasted CSV text"); }
+    else {
+      showError("Nothing to load yet.", [
+        "Choose a .csv file or paste CSV text first — or download the template to see the expected format."
+      ]);
+    }
+  });
+
+  document.getElementById("sampleBtn").addEventListener("click", function(){
+    dataset = { kind:"sample", label:"sample_customers (16 demo records)", rows: prepare(SAMPLE.slice()) };
+    closeDetail();
+    renderAll();
+    showStatus("ok", "<strong>Sample data restored.</strong> The dashboard is showing the 16 built-in sample customers again (demo data).");
+  });
+
+  document.getElementById("templateBtn").addEventListener("click", function(){
+    var tpl = "customer_id,customer_name,tenure,monthly_charges,total_charges,contract_type,payment_method,internet_service,support_calls,late_payments\n" +
+      "CUST-2001,Example Customer One,4,1850,7400,Month-to-month,Electronic check,Fiber optic,5,2\n" +
+      "CUST-2002,Example Customer Two,36,1150,41400,Two year,Credit card,DSL,1,0\n" +
+      "CUST-2003,Example Customer Three,12,1620,19440,One year,Bank transfer,Fiber optic,3,1\n";
+    var blob = new Blob([tpl], {type: "text/csv"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "churn_customers_template.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  });
+
+  /* ---------- Init ---------- */
+  renderAll();
+  predict();
+})();
+</script>
+</body>
+</html>
